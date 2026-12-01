@@ -6,7 +6,7 @@ author: Long Fei
 
 # Introducing Tau.rs: a lightweight and performant Rust inference engine
 
-*Version 0.1.0 — engineering preview*
+*[Version 0.1.0 — engineering preview](https://github.com/taurs-ai/tau.rs/tree/v0.1.0)*
 
 ## 1. A Rust inference engine, developed with AI
 
