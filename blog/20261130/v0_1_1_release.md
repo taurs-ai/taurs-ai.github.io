@@ -19,7 +19,7 @@ leads in performance.
 ![Serving Qwen3.8-27B dense on B300](v0_1_1_Qwen3_8_27B_dense_B300.png)
 ![Serving Qwen3.8-27B dense on H200](v0_1_1_Qwen3_8_27B_dense_H200.png)
 
-[Tau 0.1.1, SGLang 0.5.22, vLLM 0.32.0]
+[`Tau.rs 0.1.1`, `SGLang 0.5.22`, `vLLM 0.32.0`]
 
 [using `vllm bench serve` with short context (128 tokens) and long context (1024 tokens).]
 
