@@ -49,6 +49,29 @@ test('Markdown preserves rich content and gives repeated headings unique anchors
   assert.match(post.html, /src="diagram.png"/);
 });
 
+test('TeX renders as inline or display MathML alongside ordinary Markdown', () => {
+  const source = [
+    '# Attention',
+    '',
+    'The query $q_n$ uses `$literal$`. Prices are $5 and $10.',
+    '',
+    '$$',
+    String.raw`\frac{q_n \cdot k_i}{\sqrt d}`,
+    '$$',
+    '',
+    'Estimates start at \\$5.',
+  ].join('\n');
+  const post = parsePost(source, '20261005', 'attention.md');
+  assert.equal(post.description, 'The query q_n uses $literal$. Prices are $5 and $10.');
+  assert.equal((post.html.match(/<math\b/g) ?? []).length, 2);
+  assert.match(post.html, /<msub><mi>q<\/mi><mi>n<\/mi><\/msub>/);
+  assert.match(post.html, /<math[^>]+display="block"/);
+  assert.match(post.html, /<mfrac>/);
+  assert.match(post.html, /<code>\$literal\$<\/code>/);
+  assert.match(post.html, /Prices are \$5 and \$10\./);
+  assert.match(post.html, /Estimates start at \$5\./);
+});
+
 test('raw HTML is escaped and unsafe Markdown links are not emitted', () => {
   const post = parsePost('# Safety\n\n<script>alert(1)</script>\n\n[bad](javascript:alert(1))', '20261005', 'safety.md');
   assert.doesNotMatch(post.html, /<script>|href="javascript:/);
@@ -66,7 +89,7 @@ test('new dated files are discovered, sorted, rendered, and removed on rebuild',
   for (const day of ['20261005', '20261006']) await mkdir(path.join(temp, 'blog', day), { recursive: true });
   await writeFile(path.join(temp, 'blog/20261005/z.md'), '# Z post\n\nOlder Z.');
   await writeFile(path.join(temp, 'blog/20261005/a.md'), '# A post\n\nOlder A.');
-  await writeFile(path.join(temp, 'blog/20261006/new.md'), '---\ntags: [rust, testing]\n---\n# Newest\n\nNew post.');
+  await writeFile(path.join(temp, 'blog/20261006/new.md'), '---\ntags: [rust, testing]\n---\n# Newest\n\nNew post with $x_i$.');
   await writeFile(path.join(temp, 'blog/20261005/manual.html'), '<p>Preserve this hand-written file.</p>');
   const posts = await buildBlog(temp);
   assert.deepEqual(posts.map((post) => post.title), ['Newest', 'A post', 'Z post']);
@@ -76,7 +99,8 @@ test('new dated files are discovered, sorted, rendered, and removed on rebuild',
   assert.ok(index.indexOf('20261006/new.html') < index.indexOf('20261005/a.html'));
   const article = await readFile(path.join(temp, '_site/blog/20261006/new.html'), 'utf8');
   assert.match(article, /<h1>Newest<\/h1>/);
-  assert.match(article, /<p>New post.<\/p>/);
+  assert.match(article, /<p>New post with <span class="katex"><math/);
+  assert.doesNotMatch(article, /<script[ >]/);
   assert.match(article, /href="\.\.\/\?tag=rust"/);
   await buildBlog(temp);
   assert.equal(await readFile(path.join(temp, 'blog/index.html'), 'utf8'), index, 'Builds are deterministic');

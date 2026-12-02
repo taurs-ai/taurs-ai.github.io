@@ -45,6 +45,8 @@ More text, code blocks, images, lists, or tables.
 - Each file gets its own URL, such as `/blog/20261006/my-post.html`, so multiple posts on the same date work independently.
 - Images can live alongside a post and use relative paths. Relative links to other `.md` posts are converted to `.html` links. Section headings get linkable IDs.
 - Raw HTML is displayed as text. Standard Markdown, fenced code blocks, and tables are supported.
+- Write inline math as `$x_i$` and put `$$` on its own line before and after a display
+  equation. The build renders TeX with KaTeX as native MathML.
 
 Run `npm run build` after adding or editing posts. The example posts under `blog/20261005/` demonstrate the format. Their original text is unchanged; their front matter supplies sample tags.
 
